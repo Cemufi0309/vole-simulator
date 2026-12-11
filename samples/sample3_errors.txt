@@ -1,0 +1,6 @@
+; this file has two mistakes
+00: 2005
+02: 2107
+04: 52G1   ; G is not a hex digit
+06 3280    ; missing colon
+08: C000

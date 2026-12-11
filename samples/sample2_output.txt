@@ -1,0 +1,13 @@
+; floating point and the four output modes
+00: 2148   ; R1 <- 0 100 1000 = 0.5
+02: 2258   ; R2 <- 0 101 1000 = 1.0
+04: 6312   ; R3 <- R1 + R2 (float)
+06: F303   ; print R3 as float
+08: F300   ; print R3 as hex
+0A: 2448   ; R4 <- 48 ('H')
+0C: 2569   ; R5 <- 69 ('i')
+0E: F402   ; print R4 as character
+10: F502   ; print R5 as character
+12: 26F6   ; R6 <- F6
+14: F601   ; print R6 as signed decimal
+16: C000

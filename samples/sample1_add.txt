@@ -1,0 +1,7 @@
+; adds 5 and 7, stores the sum at 80
+00: 2005   ; R0 <- 05
+02: 2107   ; R1 <- 07
+04: 5201   ; R2 <- R0 + R1
+06: 3280   ; [80] <- R2
+08: F201   ; print R2 as signed decimal
+0A: C000
