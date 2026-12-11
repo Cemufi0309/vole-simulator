@@ -65,12 +65,16 @@ def parse_line(text):
     val_str = parts[1].strip()
 
     # Adım 4: Adres tam 2 karakterli geçerli bir onaltılık sayı mı?
-    if len(addr_str) != 2 or not is_hex(addr_str):
-        return f"invalid address in '{clean}'"
+    if len(addr_str) != 2:
+        return f"invalid address length '{clean}'"
+    if not is_hex(addr_str):
+        return f"invalid hex value '{clean}'"
 
     # Adım 5: Değer 2 veya 4 karakterli geçerli bir onaltılık sayı mı?
-    if (len(val_str) != 2 and len(val_str) != 4) or not is_hex(val_str):
-        return f"invalid hex value in '{clean}'"
+    if len(val_str) != 2 and len(val_str) != 4:
+        return f"invalid value length '{clean}'"
+    if not is_hex(val_str):
+        return f"invalid hex value '{clean}'"
 
     # Adres ve baytları tam sayıya çevir
     address = int(addr_str, 16)
@@ -86,6 +90,6 @@ def parse_line(text):
 
         # Adım 6: 2 baytlık komut FF adresine sığmaz (ikinci bayt 256. hücreye taşar)
         if address == 255:
-            return f"instruction out of memory bounds in '{clean}'"
+            return f"instruction out of memory bounds '{clean}'"
 
     return (address, bytes_list)
