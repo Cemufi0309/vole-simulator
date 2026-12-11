@@ -36,3 +36,56 @@ class Memory:
             if self.cells[address] != self.initial_cells[address]:
                 changed.append((address, self.cells[address]))
         return changed
+
+def is_hex(text):
+    # Metindeki her karakterin geçerli bir onaltılık rakam olup olmadığını kontrol eder
+    valid_chars = "0123456789ABCDEFabcdef"
+    if len(text) == 0:
+        return False
+    for char in text:
+        if char not in valid_chars:
+            return False
+    return True
+
+def parse_line(text):
+    # Adım 1: ';' işaretinden sonrasını (yorumları) at ve kenar boşluklarını temizle
+    clean = text.split(";")[0].strip()
+
+    # Hiçbir şey kalmadıysa boş satır veya sadece yorumdur -> atla
+    if clean == "":
+        return None
+
+    # Adım 2: ':' var mı kontrol et
+    if ":" not in clean:
+        return f"missing ':' in '{clean}'"
+
+    # Adım 3: ':' işaretinden ikiye böl ve iki tarafın boşluklarını temizle
+    parts = clean.split(":", 1)
+    addr_str = parts[0].strip()
+    val_str = parts[1].strip()
+
+    # Adım 4: Adres tam 2 karakterli geçerli bir onaltılık sayı mı?
+    if len(addr_str) != 2 or not is_hex(addr_str):
+        return f"invalid address in '{clean}'"
+
+    # Adım 5: Değer 2 veya 4 karakterli geçerli bir onaltılık sayı mı?
+    if (len(val_str) != 2 and len(val_str) != 4) or not is_hex(val_str):
+        return f"invalid hex value in '{clean}'"
+
+    # Adres ve baytları tam sayıya çevir
+    address = int(addr_str, 16)
+
+    if len(val_str) == 2:
+        # 1 baytlık veri
+        bytes_list = [int(val_str, 16)]
+    else:
+        # 2 baytlık komut (4 basamak) -> ikiye böl
+        byte1 = int(val_str[0:2], 16)
+        byte2 = int(val_str[2:4], 16)
+        bytes_list = [byte1, byte2]
+
+        # Adım 6: 2 baytlık komut FF adresine sığmaz (ikinci bayt 256. hücreye taşar)
+        if address == 255:
+            return f"instruction out of memory bounds in '{clean}'"
+
+    return (address, bytes_list)
