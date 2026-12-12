@@ -96,10 +96,12 @@ def parse_line(text):
 def load_program(memory, filename):
     # 1. Dosyayı güvenli şekilde açmaya çalışma
     try:
-        with open(filename, "r", encoding="utf-8") as file:
+         with open(filename, "r", encoding="utf-8-sig", errors="replace") as file:
             lines = file.readlines()
     except FileNotFoundError:
         return [f"File not found: '{filename}'"]
+    except OSError:
+        return [f"Cannot open file: '{filename}'"]
 
     errors = []
     valid_entries = []
