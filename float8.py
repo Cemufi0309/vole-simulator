@@ -63,6 +63,50 @@ def encode_fields(sign, exponent, mantissa):
     return ((sign & 0x1) << 7) | ((exp_field & 0x7) << 4) | (norm_mant & 0xF)
 
 
+def add_float8(byte_s, byte_t):
+    # Op-code 6: İki 8-bit Vole float sayısını bit ve tam sayı işlemleriyle toplar
+    # 1. Alanları ayır (decode)
+    sign_s, exp_s, mant_s = decode_fields(byte_s)
+    sign_t, exp_t, mant_t = decode_fields(byte_t)
+
+    # 2. Üsleri hizala (align - büyük üslüyü sola kaydırarak bit kaybını önle)
+    if exp_s >= exp_t:
+        diff = exp_s - exp_t
+        aligned_s = mant_s << diff
+        aligned_t = mant_t
+        base_exp = exp_t
+    else:
+        diff = exp_t - exp_s
+        aligned_s = mant_s
+        aligned_t = mant_t << diff
+        base_exp = exp_s
+
+    # 3. İşaretli tam sayı olarak topla (add)
+    val_s = -aligned_s if sign_s == 1 else aligned_s
+    val_t = -aligned_t if sign_t == 1 else aligned_t
+    total = val_s + val_t
+
+    if total == 0:
+        return 0x00
+
+    if total < 0:
+        res_sign = 1
+        res_mag = -total
+    else:
+        res_sign = 0
+        res_mag = total
+
+    # 4 & 5. Normalize et ve 4 bite kırp (normalize & truncate)
+    return encode_fields(res_sign, base_exp, res_mag)
+
+
+def handle_addf(cpu, r, s, t, xy):
+    # cpu.py içindeki handlers[6] bağlantısı (Op-code 6: ADDF R <- S + T)
+    result = add_float8(cpu.registers[s], cpu.registers[t])
+    effect = cpu.write_register(r, result)
+    return f"ADDF R{r:X} <- R{s:X} + R{t:X}", effect
+
+
 def to_float(byte_val):
     # Teknik kısıt gereği SADECE Op-code F (X=3) çıktısını yazdırmak için kullanılır
     sign, exponent, mantissa = decode_fields(byte_val)
