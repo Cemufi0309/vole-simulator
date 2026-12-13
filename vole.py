@@ -3,6 +3,8 @@
 # programı çalıştırır ve sonuçları yazdırır.
 
 import sys
+import float8
+from cpu import CPU, signed
 from memory import Memory, load_program, is_hex
 
 
@@ -28,6 +30,34 @@ def print_final_state(stop_message, registers, memory):
         for address, value in changed:
             parts.append(f"[{address:02X}]={value:02X}")
         print("  Changed memory: " + " ".join(parts))
+
+
+def op_output(cpu, r, s, t, xy):
+    # FR0X: R yazmacının değerini X (t) moduna göre yazdır
+    v = cpu.registers[r]
+
+    if t == 0:
+        text = f"{v:02X}"
+        mode = "hex"
+    elif t == 1:
+        text = str(signed(v))
+        mode = "signed"
+    elif t == 2:
+        # Yazdırılabilir ASCII aralığı (32-126) dışındaysa çıktı düzenini bozmamak için hex yaz
+        if 32 <= v <= 126:
+            text = chr(v)
+        else:
+            text = f"{v:02X}"
+        mode = "char"
+    elif t == 3:
+        text = float8.format_float8(v)
+        mode = "float"
+    else:
+        cpu.stop_reason = "INVALID INSTRUCTION"
+        return f"OUT R{r:X} invalid mode {t:X}", "invalid output mode"
+
+    cpu.output.append(text)
+    return f"OUT R{r:X} as {mode}", f"output: {text}"
 
 
 def parse_args(args):
