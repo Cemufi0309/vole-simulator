@@ -134,3 +134,40 @@ def load_program(memory, filename):
 
     # Boş hata listesi döndürme
     return []
+
+def op_load_value(cpu, r, s, t, xy):
+    # 2RXY: R yazmacına XY sayısını doğrudan yükle
+    effect = cpu.write_register(r, xy)
+    return f"LOAD R{r:X} <- {xy:02X}", effect
+
+
+def op_load_memory(cpu, r, s, t, xy):
+    # 1RXY: R yazmacına XY adresindeki bellek değerini yükle
+    value = cpu.memory.read(xy)
+    effect = cpu.write_register(r, value)
+    return f"LOAD R{r:X} <- [{xy:02X}]", effect
+
+
+def op_store(cpu, r, s, t, xy):
+    # 3RXY: R yazmacındaki değeri XY bellek adresine kaydet
+    value = cpu.registers[r]
+    cpu.memory.write(xy, value)
+    effect = f"[{xy:02X}]={value:02X}"
+    return f"STORE [{xy:02X}] <- R{r:X}", effect
+
+
+def op_load_indirect(cpu, r, s, t, xy):
+    # DR0S: R yazmacına, adresi S (t) yazmacında bulunan hücrenin değerini yükle
+    address = cpu.registers[t]
+    value = cpu.memory.read(address)
+    effect = cpu.write_register(r, value)
+    return f"LOAD R{r:X} <- [R{t:X}]", effect
+
+
+def op_store_indirect(cpu, r, s, t, xy):
+    # ER0S: R yazmacındaki değeri, adresi S (t) yazmacında bulunan hücreye kaydet
+    address = cpu.registers[t]
+    value = cpu.registers[r]
+    cpu.memory.write(address, value)
+    effect = f"[{address:02X}]={value:02X}"
+    return f"STORE [R{t:X}] <- R{r:X}", effect
