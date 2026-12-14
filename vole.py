@@ -5,7 +5,7 @@
 import sys
 import float8
 from cpu import CPU, signed
-from memory import Memory, load_program, is_hex
+from memory import Memory, load_program, is_hex, op_load_value, op_load_memory, op_store, op_load_indirect, op_store_indirect
 
 
 def print_final_state(stop_message, registers, memory):
@@ -113,7 +113,32 @@ def main():
         print_load_errors(errors)
         return
 
-    print("Program loaded, CPU not connected yet.")
+    # İşlem kodu -> o komutu çalıştıracak fonksiyon
+    handlers = {
+        1: op_load_memory,
+        2: op_load_value,
+        3: op_store,
+        6: float8.handle_addf,
+        0xD: op_load_indirect,
+        0xE: op_store_indirect,
+        0xF: op_output,
+    }
+
+    cpu = CPU(memory, start, handlers)
+    cpu.run(trace)
+
+    print("OUTPUT:")
+    for item in cpu.output:
+        print(f"  {item}")
+
+    if trace:
+        print("TRACE:")
+        print("  STEP PC IR    INSTRUCTION            EFFECT")
+        for line in cpu.trace_lines:
+            print(line)
+
+    stop_message = f"{cpu.stop_reason} at PC={cpu.last_pc:02X} after {cpu.steps} steps"
+    print_final_state(stop_message, cpu.registers, memory)
 
 
 if __name__ == "__main__":
