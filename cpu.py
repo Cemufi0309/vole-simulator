@@ -27,7 +27,6 @@ class CPU:
         self.pc = (self.pc + 2) % 256
 
     def decode(self):
-
         opcode = self.ir >> 12
         r = (self.ir >> 8) & 0xF
         s = (self.ir >> 4) & 0xF
@@ -40,13 +39,15 @@ class CPU:
         return f"R{index:X}={self.registers[index]:02X}"
 
     def execute(self):
-
         op, r, s, t, xy = self.decode()
         reg = self.registers
         target = f"R{r:X}"
 
-        if op == 4:
+        if (op == 4 and r != 0) or (op == 10 and s != 0) or (op == 12 and self.ir != 0xC000) or (op in (0xD, 0xE, 0xF) and s != 0):
+            self.stop_reason = "INVALID INSTRUCTION"
+            return self.stop_reason, ""
 
+        if op == 4:
             return f"MOVE R{t:X} <- R{s:X}", self.write_register(t, reg[s])
 
         if op == 5:
@@ -69,7 +70,6 @@ class CPU:
         if op == 10:
             value = reg[r]
             for _ in range(t):
-
                 value = (value >> 1) | ((value & 1) << 7)
             return f"ROTATE {target} right {t}", self.write_register(r, value)
 
@@ -83,7 +83,6 @@ class CPU:
         if op == 12:
             self.stop_reason = "HALT"
             return "HALT", ""
-
 
         if op in (1, 2, 3, 6, 0xD, 0xE, 0xF):
             handler = self.handlers.get(op)
