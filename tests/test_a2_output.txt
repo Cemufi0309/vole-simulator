@@ -1,0 +1,17 @@
+; ARGS: --start FE
+; Test A2: FE -> 00 PC sarmalamasi, E ile dolayli yazma ve F'nin 4 cikti modu (sinir degerlerle)
+FE: 2150   ; R1 <- 50 (hedef veri adresi)
+00: 225C   ; R2 <- 5C (kayan nokta degeri)
+02: E201   ; [R1] <- R2 (50 adresine 5C yazar)
+04: 1350   ; R3 <- [50] (yazilan degeri geri okur)
+06: F300   ; R3 -> hex (mod 0)
+08: F303   ; R3 -> kayan nokta (mod 3)
+0A: 2480   ; R4 <- 80 (en kucuk isaretli 8-bit sayi)
+0C: F401   ; R4 -> isaretli onluk (mod 1)
+0E: 257F   ; R5 <- 7F (en buyuk isaretli 8-bit sayi)
+10: F501   ; R5 -> isaretli onluk (mod 1)
+12: 260A   ; R6 <- 0A (yazdirilamayan kontrol karakteri)
+14: F602   ; R6 -> karakter modu (mod 2)
+16: 2748   ; R7 <- 48 (yazdirilabilir ASCII karakter)
+18: F702   ; R7 -> karakter modu (mod 2)
+1A: C000   ; HALT

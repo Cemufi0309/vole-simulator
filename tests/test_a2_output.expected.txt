@@ -1,0 +1,12 @@
+OUTPUT:
+  5C
+  1.5
+  -128
+  127
+  0A
+  H
+FINAL STATE:
+  HALT at PC=1A after 15 steps
+  R0=00 R1=50 R2=5C R3=5C R4=80 R5=7F R6=0A R7=48
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: [50]=5C

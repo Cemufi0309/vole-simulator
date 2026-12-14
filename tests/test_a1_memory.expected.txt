@@ -1,0 +1,6 @@
+OUTPUT:
+FINAL STATE:
+  HALT at PC=10 after 9 steps
+  R0=00 R1=2A R2=82 R3=7B R4=83 R5=C0 R6=00 R7=00
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: [10]=C0 [81]=2A [83]=7B
