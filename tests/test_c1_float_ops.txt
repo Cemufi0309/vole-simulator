@@ -1,0 +1,41 @@
+; Test C1 (Role C): 8-bit Floating-Point Arithmetic, Truncation, Cancellation & Underflow
+; Hand-worked test covering:
+;   1) 1.5 (5C) + 1.25 (5A)    -> 2.75 (6B)   [normal carry + right-shift normalization]
+;   2) 2.5 (6A) + 0.125 (28)   -> 2.5  (6A)   [textbook truncation, never rounded]
+;   3) 1.0 (58) + (-0.9375)(CF)-> 0.0625 (18) [signed subtraction + 4-bit left-shift normalization]
+;   4) 2.5 (6A) + (-2.5) (EA)  -> 0.0  (00)   [exact zero must be 00000000, not 80]
+;   5) 9/256 (09) + (-8/256)(88)-> 0.0 (00)   [exponent -7 < -4 underflows to 0]
+
+; --- Case 1: 1.5 + 1.25 = 2.75 ---
+00: 215C ; R1 <- 5C (+1.5)
+02: 225A ; R2 <- 5A (+1.25)
+04: 6312 ; R3 <- R1 +f R2 (6B = +2.75)
+06: 3380 ; [80] <- R3 (6B)
+08: F303 ; print R3 as float (2.75)
+
+; --- Case 2: 2.5 + 0.125 = 2.5 (truncated, not rounded) ---
+0A: 246A ; R4 <- 6A (+2.5)
+0C: 2528 ; R5 <- 28 (+0.125)
+0E: 6645 ; R6 <- R4 +f R5 (6A = +2.5)
+10: 3681 ; [81] <- R6 (6A)
+12: F603 ; print R6 as float (2.5)
+
+; --- Case 3: 1.0 + (-0.9375) = 0.0625 ---
+14: 2758 ; R7 <- 58 (+1.0)
+16: 28CF ; R8 <- CF (-0.9375)
+18: 6978 ; R9 <- R7 +f R8 (18 = +0.0625)
+1A: 3982 ; [82] <- R9 (18)
+1C: F903 ; print R9 as float (0.0625)
+
+; --- Case 4: 2.5 + (-2.5) = 0 (0x00) ---
+1E: 2AEA ; RA <- EA (-2.5)
+20: 6B4A ; RB <- R4 +f RA (00)
+22: FB00 ; print RB as hex (00)
+
+; --- Case 5: 9/256 + (-8/256) = 1/256 -> exp -7 < -4 -> underflow to 0 ---
+24: 2C09 ; RC <- 09 (+9/256)
+26: 2D88 ; RD <- 88 (-8/256)
+28: 6ECD ; RE <- RC +f RD (00)
+2A: FE03 ; print RE as float (0.0)
+
+2C: C000 ; HALT at PC=2C

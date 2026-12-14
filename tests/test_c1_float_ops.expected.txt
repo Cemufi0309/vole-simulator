@@ -1,0 +1,11 @@
+OUTPUT:
+  2.75
+  2.5
+  0.0625
+  00
+  0.0
+FINAL STATE:
+  HALT at PC=2C after 23 steps
+  R0=00 R1=5C R2=5A R3=6B R4=6A R5=28 R6=6A R7=58
+  R8=CF R9=18 RA=EA RB=00 RC=09 RD=88 RE=00 RF=00
+  Changed memory: [80]=6B [81]=6A [82]=18
