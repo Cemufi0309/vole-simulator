@@ -43,7 +43,7 @@ class CPU:
         reg = self.registers
         target = f"R{r:X}"
 
-        if (op == 4 and r != 0) or (op == 10 and s != 0) or (op == 12 and self.ir != 0xC000) or (op in (0xD, 0xE, 0xF) and s != 0):
+        if (op == 4 and r != 0) or (op == 10 and s != 0) or (op in (0xD, 0xE, 0xF) and s != 0):
             self.stop_reason = "INVALID INSTRUCTION"
             return self.stop_reason, ""
 
