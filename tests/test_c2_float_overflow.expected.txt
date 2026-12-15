@@ -1,0 +1,9 @@
+OUTPUT:
+  7.5
+  7.5
+  -7.5
+FINAL STATE:
+  FLOAT OVERFLOW at PC=18 after 13 steps
+  R0=00 R1=6F R2=7F R3=38 R4=7F R5=EF R6=FF R7=48
+  R8=00 R9=00 RA=00 RB=00 RC=00 RD=00 RE=00 RF=00
+  Changed memory: [90]=7F [91]=FF
