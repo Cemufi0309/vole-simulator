@@ -1,7 +1,7 @@
 # float8.py
-# Brookshear (Bölüm 1.7) 8-bit kayan noktalı sayı formatı:
-#   Bit 7     : İşaret biti (0 = pozitif, 1 = negatif)
-#   Bit 6..4  : 3-bit excess-4 üs alanı (-4 ile +3 arası)
+# Brookshear (Bolum 1.7) 8-bit kayan noktali sayi formati:
+#   Bit 7     : Isaret biti (0 = pozitif, 1 = negatif)
+#   Bit 6..4  : 3-bit excess-4 us alani (-4 ile +3 arasi)
 #   Bit 3..0  : 4-bit mantissa (nokta solda: 0.m3m2m1m0)
 
 EXPONENT_BIAS = 4
@@ -11,12 +11,12 @@ MANTISSA_BITS = 4
 
 
 class FloatOverflowError(OverflowError):
-    # Üs +3 sınırını aştığında fırlatılır (cpu.py içindeki OverflowError ile uyumludur)
+    # Us +3 sinirini astiginda firlatilir (cpu.py icindeki OverflowError ile uyumludur)
     pass
 
 
 def bit_length(value):
-    # Pozitif bir tam sayının kaç bit sürdüğünü bit kaydırma ile bulur
+    # Pozitif bir tam sayinin kac bit surdugunu bit kaydirma ile bulur
     length = 0
     temp = value
     while temp > 0:
@@ -26,7 +26,7 @@ def bit_length(value):
 
 
 def decode_fields(byte_val):
-    # 8-bit baytı (işaret, gerçek üs, 4-bit mantissa) alanlarına ayırır
+    # 8-bit bayti (isaret, gercek us, 4-bit mantissa) alanlarina ayirir
     b = byte_val & 0xFF
     sign = (b >> 7) & 0x1
     exp_field = (b >> 4) & 0x7
@@ -36,7 +36,7 @@ def decode_fields(byte_val):
 
 
 def encode_fields(sign, exponent, mantissa):
-    # (sign, exponent, mantissa) değerini normalize edip yuvarlamadan 4 bite kırparak paketler
+    # (sign, exponent, mantissa) degerini normalize edip yuvarlamadan 4 bite kirparak paketler
     if mantissa < 0:
         raise ValueError("Mantissa negatif olamaz.")
 
@@ -64,12 +64,12 @@ def encode_fields(sign, exponent, mantissa):
 
 
 def add_float8(byte_s, byte_t):
-    # Op-code 6: İki 8-bit Vole float sayısını bit ve tam sayı işlemleriyle toplar
-    # 1. Alanları ayır (decode)
+    # Op-code 6: Iki 8-bit Vole float sayisini bit ve tam sayi islemleriyle toplar
+    # 1. Alanlari ayir (decode)
     sign_s, exp_s, mant_s = decode_fields(byte_s)
     sign_t, exp_t, mant_t = decode_fields(byte_t)
 
-    # 2. Üsleri hizala (align - büyük üslüyü sola kaydırarak bit kaybını önle)
+    # 2. Usleri hizala (align - buyuk usluyu sola kaydirarak bit kaybini onle)
     if exp_s >= exp_t:
         diff = exp_s - exp_t
         aligned_s = mant_s << diff
@@ -81,7 +81,7 @@ def add_float8(byte_s, byte_t):
         aligned_t = mant_t << diff
         base_exp = exp_s
 
-    # 3. İşaretli tam sayı olarak topla (add)
+    # 3. Isaretli tam sayi olarak topla (add)
     val_s = -aligned_s if sign_s == 1 else aligned_s
     val_t = -aligned_t if sign_t == 1 else aligned_t
     total = val_s + val_t
@@ -96,19 +96,19 @@ def add_float8(byte_s, byte_t):
         res_sign = 0
         res_mag = total
 
-    # 4 & 5. Normalize et ve 4 bite kırp (normalize & truncate)
+    # 4 & 5. Normalize et ve 4 bite kirp (normalize & truncate)
     return encode_fields(res_sign, base_exp, res_mag)
 
 
 def handle_addf(cpu, r, s, t, xy):
-    # cpu.py içindeki handlers[6] bağlantısı (Op-code 6: ADDF R <- S + T)
+    # cpu.py icindeki handlers[6] baglantisi (Op-code 6: ADDF R <- S + T)
     result = add_float8(cpu.registers[s], cpu.registers[t])
     effect = cpu.write_register(r, result)
     return f"ADDF R{r:X} <- R{s:X} + R{t:X}", effect
 
 
 def to_float(byte_val):
-    # Teknik kısıt gereği SADECE Op-code F (X=3) çıktısını yazdırmak için kullanılır
+    # Teknik kisit geregi SADECE Op-code F (X=3) ciktisini yazdirmak icin kullanilir
     sign, exponent, mantissa = decode_fields(byte_val)
     if mantissa == 0:
         return 0.0
@@ -117,5 +117,5 @@ def to_float(byte_val):
 
 
 def format_float8(byte_val):
-    # Op-code F (X=3) ekran çıktısı için string döndürür
+    # Op-code F (X=3) ekran ciktisi icin string dondurur
     return str(to_float(byte_val))
